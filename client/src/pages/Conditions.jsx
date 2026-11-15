@@ -144,7 +144,7 @@ function Conditions() {
 
 const styles = {
   container: {
-    padding: "50px 80px",
+    padding: "clamp(24px, 5vw, 50px) clamp(16px, 6vw, 80px)",
     backgroundColor: "#f4f4f4",
     minHeight: "100vh",
     fontFamily: "Georgia, serif",
@@ -153,9 +153,9 @@ const styles = {
   mainHeading: {
     textAlign: "center",
     color: "#3f6fb5",
-    fontSize: "40px",
+    fontSize: "clamp(1.8rem, 4vw, 2.5rem)",
     fontWeight: "bold",
-    marginBottom: "50px",
+    marginBottom: "clamp(28px, 5vw, 50px)",
   },
 
   section: {
@@ -164,15 +164,15 @@ const styles = {
 
   heading: {
     color: "#4b78bd",
-    fontSize: "30px",
+    fontSize: "clamp(1.25rem, 3vw, 1.875rem)",
     marginBottom: "18px",
     fontWeight: "bold",
   },
 
   list: {
-    paddingLeft: "35px",
+    paddingLeft: "clamp(20px, 4vw, 35px)",
     lineHeight: "2",
-    fontSize: "18px",
+    fontSize: "clamp(1rem, 1.5vw, 1.125rem)",
     color: "#111",
   },
 };

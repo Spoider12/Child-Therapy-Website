@@ -44,7 +44,7 @@ export default function Testimonials() {
 
         {/* LEFT SIDE */}
         <div>
-          <h2 className="text-4xl font-bold leading-snug">
+          <h2 className="text-3xl sm:text-4xl font-bold leading-snug">
             Why customers love <br />
             Active Learning Child <br />
             Development Centre
@@ -73,14 +73,14 @@ export default function Testimonials() {
           {/* Arrows */}
           <button
             onClick={prevSlide}
-            className="absolute -left-6 top-1/2 transform -translate-y-1/2 bg-white text-black p-3 rounded-full"
+            className="absolute left-2 sm:-left-6 top-1/2 transform -translate-y-1/2 bg-white text-black p-3 rounded-full"
           >
             <FaChevronLeft />
           </button>
 
           <button
             onClick={nextSlide}
-            className="absolute -right-6 top-1/2 transform -translate-y-1/2 bg-white text-black p-3 rounded-full"
+            className="absolute right-2 sm:-right-6 top-1/2 transform -translate-y-1/2 bg-white text-black p-3 rounded-full"
           >
             <FaChevronRight />
           </button>

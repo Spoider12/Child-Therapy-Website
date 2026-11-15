@@ -12,17 +12,17 @@
 .al-hero-inner {
   width: min(1200px, 100%);
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1rem, 3vw, 2rem);
   align-items: center;
 }
 
 .al-hero-left {
-  padding: 2rem 3rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
 }
 
 .al-heading {
-  font-size: 3rem;
+  font-size: clamp(2.25rem, 4vw, 3rem);
   line-height: 1.05;
   margin: 0 0 1.1rem 0;
   color: white; /* deep blue */
@@ -74,9 +74,8 @@
 
 .al-image-frame {
   width: 100%;
-  height: 100%;
-    object-fit: contain;
-  max-height: 100vh;
+  aspect-ratio: 1.15;
+  max-height: 70vh;
   overflow: hidden;
   border-radius: 20px;
   box-shadow: 0 8px 30px rgba(8, 30, 44, 0.12);
@@ -93,9 +92,40 @@
 @media (max-width: 980px) {
   .al-hero-inner { grid-template-columns: 1fr; }
   .al-hero-right { order: -1; }
-  .al-hero-left { padding: 1.25rem; }
-  .al-heading { font-size: 2.25rem; }
-  .al-image-frame { height: 320px; }
+  .al-hero-left { padding: 1.25rem clamp(0rem, 3vw, 1.25rem); }
+  .al-image-frame { aspect-ratio: 16 / 9; max-height: none; }
+}
+
+@media (max-width: 600px) {
+  .al-hero {
+    min-height: 0;
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .al-hero-inner {
+    gap: 0.5rem;
+  }
+
+  .al-hero-left {
+    padding: 1rem 0 0;
+  }
+
+  .al-heading {
+    font-size: clamp(2rem, 9vw, 2.75rem);
+  }
+
+  .al-cta-row {
+    flex-wrap: wrap;
+  }
+
+  .al-btn,
+  .dropdown-btn {
+    min-height: 48px;
+  }
+
+  .dropdown-menu {
+    width: min(260px, calc(100vw - 32px));
+  }
 }
 /* ===== Premium Dropdown Styling ===== */
 
@@ -147,6 +177,10 @@
   transition: all 0.25s ease;
   overflow: hidden;
   z-index: 100;
+}
+
+.site-services-menu {
+  max-width: calc(100vw - 32px);
 }
 
 /* Show animation */

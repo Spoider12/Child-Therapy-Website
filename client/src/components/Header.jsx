@@ -19,7 +19,6 @@ export default function Header() {
 
   const [mobileServices, setMobileServices] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
 
   const menuItems = [
@@ -40,6 +39,11 @@ export default function Header() {
   let lastScrollY = window.scrollY;
 
   const handleScroll = () => {
+    if (mobileMenu) {
+      setShowHeader(true);
+      return;
+    }
+
     const currentScrollY = window.scrollY;
 
     // Always show at top
@@ -61,7 +65,7 @@ export default function Header() {
   window.addEventListener("scroll", handleScroll);
 
   return () => window.removeEventListener("scroll", handleScroll);
-}, []);
+}, [mobileMenu]);
   /* ================= CLOSE DROPDOWN WHEN CLICK OUTSIDE ================= */
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -78,7 +82,8 @@ export default function Header() {
     setActive(item);
 
     if (item === "Services") {
-      setShowServices(!showServices);
+      const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      setShowServices((isOpen) => supportsHover || !isOpen);
       return;
     }
 
@@ -112,24 +117,38 @@ export default function Header() {
           "linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/NavBackground.png') center/cover",
       }}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between py-4">
+      <div className="site-header-inner max-w-7xl mx-auto px-6 flex items-center justify-between py-4">
         {/* LOGO */}
         <img
           src="/NewLogo2.png"
           alt="Logo"
-          className="h-14 md:h-20 object-contain cursor-pointer"
+          className="site-logo h-14 md:h-20 object-contain cursor-pointer"
           onClick={() => navigate("/")}
         />
 
         {/* ================= DESKTOP MENU ================= */}
         <nav
           ref={dropdownRef}
-          className="hidden md:flex items-center gap-10 relative"
+          className="site-desktop-nav hidden items-center gap-10 relative"
         >
           {menuItems.map((item) => (
-            <div key={item} className="relative">
+            <div
+              key={item}
+              className={`relative ${item === "Services" ? "site-service-item" : ""}`}
+              onMouseEnter={() => {
+                if (item === "Services" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                  setShowServices(true);
+                }
+              }}
+              onMouseLeave={() => {
+                if (item === "Services") setShowServices(false);
+              }}
+            >
               <button
                 onClick={() => handleNavigation(item)}
+                aria-haspopup={item === "Services" ? "true" : undefined}
+                aria-expanded={item === "Services" ? showServices : undefined}
+                aria-controls={item === "Services" ? "desktop-services-menu" : undefined}
                 className={`text-sm font-medium ${
                   active === item ? "text-white" : "text-gray-300"
                 } hover:text-white transition-colors`}
@@ -139,8 +158,8 @@ export default function Header() {
 
               {/* ===== DESKTOP SERVICES DROPDOWN ===== */}
               {item === "Services" && showServices && (
-                <div className="absolute left-1/2 -translate-x-1/2 mt-6 
-                                w-[750px] bg-white text-black 
+                <div id="desktop-services-menu" className="absolute left-1/2 -translate-x-1/2
+                                w-[750px] bg-white text-black site-services-menu
                                 rounded-2xl shadow-2xl p-10 
                                 grid grid-cols-3 gap-10">
                   
@@ -200,7 +219,7 @@ export default function Header() {
         </nav>
 
         {/* ================= DESKTOP ICONS ================= */}
-        <div className="hidden md:flex items-center gap-4 text-gray-300 text-lg">
+        <div className="site-desktop-social hidden items-center gap-4 text-gray-300 text-lg">
           <a href="tel:+917827068869"><FaPhoneAlt /></a>
           <a href="https://wa.me/917827068869" target="_blank" rel="noreferrer"><FaWhatsapp /></a>
           <a href="https://maps.app.goo.gl/MDCF7pGss8hTgKH7A" target="_blank" rel="noreferrer"><FaGoogle /></a>
@@ -209,18 +228,21 @@ export default function Header() {
         </div>
 
         {/* ================= MOBILE BUTTON ================= */}
-        <div className="md:hidden text-white text-2xl">
-          {mobileMenu ? (
-            <FaTimes onClick={() => setMobileMenu(false)} />
-          ) : (
-            <FaBars onClick={() => setMobileMenu(true)} />
-          )}
+        <div className="site-menu-toggle md:hidden text-white text-2xl">
+          <button
+            type="button"
+            onClick={() => setMobileMenu(!mobileMenu)}
+            aria-label={mobileMenu ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenu}
+          >
+            {mobileMenu ? <FaTimes /> : <FaBars />}
+          </button>
         </div>
       </div>
 
       {/* ================= MOBILE MENU ================= */}
       {mobileMenu && (
-        <div className="md:hidden bg-black text-white px-6 py-6 space-y-6">
+        <div className="site-mobile-menu md:hidden bg-black text-white px-6 py-6 space-y-6">
 
           {menuItems.map((item) => (
             <div key={item}>

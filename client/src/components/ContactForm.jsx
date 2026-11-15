@@ -69,9 +69,9 @@ export default function ContactForm() {
     >
       <div className="absolute inset-0 bg-black/75"></div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 w-full grid md:grid-cols-2 gap-16 items-center">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 w-full grid md:grid-cols-2 gap-10 md:gap-16 items-center">
         <div className="text-white">
-          <h2 className="text-5xl font-bold leading-tight mb-6">
+          <h2 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
             Early Support Can <br /> Make a Big Difference.
           </h2>
 

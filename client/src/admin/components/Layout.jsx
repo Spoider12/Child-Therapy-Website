@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FaBars } from 'react-icons/fa';
 import Sidebar from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
 
@@ -14,7 +15,9 @@ export default function Layout({ active, onNavigate, title, children }) {
       </div>
       <main className="main-area">
         <header className="topbar">
-          <button className="icon-button menu-button" onClick={() => setOpen(true)} aria-label="Open menu">?</button>
+          <button className="icon-button menu-button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+            <FaBars aria-hidden="true" />
+          </button>
           <div>
             <p className="eyebrow">Admin workspace</p>
             <h1>{title}</h1>
@@ -29,4 +32,3 @@ export default function Layout({ active, onNavigate, title, children }) {
     </div>
   );
 }
-

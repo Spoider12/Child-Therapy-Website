@@ -88,18 +88,18 @@ function AboutUs() {
 const styles = {
   container: {
     backgroundColor: "#f5f7fa",
-    padding: "60px 80px",
+    padding: "clamp(24px, 5vw, 60px) clamp(16px, 6vw, 80px)",
     minHeight: "100vh",
     fontFamily: "Arial, sans-serif",
   },
 
   headingContainer: {
     textAlign: "center",
-    marginBottom: "60px",
+    marginBottom: "clamp(28px, 5vw, 60px)",
   },
 
   mainHeading: {
-    fontSize: "52px",
+    fontSize: "clamp(2rem, 5vw, 3.25rem)",
     fontWeight: "700",
     color: "#0b1533",
     marginBottom: "10px",
@@ -117,21 +117,21 @@ const styles = {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: "60px",
+    gap: "clamp(24px, 5vw, 60px)",
     flexWrap: "wrap",
   },
 
   textSection: {
-    flex: "1",
-    minWidth: "350px",
+    flex: "1 1 540px",
+    minWidth: 0,
     backgroundColor: "#fff",
-    padding: "40px",
+    padding: "clamp(20px, 4vw, 40px)",
     borderRadius: "20px",
     boxShadow: "0 5px 15px rgba(0,0,0,0.08)",
   },
 
   title: {
-    fontSize: "42px",
+    fontSize: "clamp(1.75rem, 4vw, 2.625rem)",
     color: "#1ea7ff",
     marginBottom: "25px",
     lineHeight: "1.2",
@@ -139,22 +139,22 @@ const styles = {
   },
 
   paragraph: {
-    fontSize: "20px",
+    fontSize: "clamp(1rem, 1.5vw, 1.25rem)",
     lineHeight: "1.9",
     color: "#4b5563",
     marginBottom: "25px",
   },
 
   subHeading: {
-    fontSize: "32px",
+    fontSize: "clamp(1.35rem, 2.8vw, 2rem)",
     color: "#0b1533",
     marginBottom: "15px",
     fontWeight: "700",
   },
 
   imageSection: {
-    flex: "1",
-    minWidth: "350px",
+    flex: "1 1 350px",
+    minWidth: 0,
     display: "flex",
     justifyContent: "center",
   },
@@ -162,7 +162,7 @@ const styles = {
   imageBorder: {
     border: "6px solid orange",
     borderRadius: "30px",
-    padding: "15px",
+    padding: "clamp(8px, 2vw, 15px)",
   },
 
   image: {

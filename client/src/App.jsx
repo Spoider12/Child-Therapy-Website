@@ -97,7 +97,7 @@ function PublicLayout() {
   return (
     <>
       <Header />
-      <main className="pt-28">
+      <main className="public-main">
         <Outlet />
       </main>
     </>

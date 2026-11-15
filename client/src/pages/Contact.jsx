@@ -34,15 +34,15 @@ const Contact = () => {
       </div>
 
       {/* Map */}
-      <div className="w-full h-[400px]">
+      <div className="w-full h-[400px] mb-12">
         <iframe
           title="Google Map"
           src="https://www.google.com/maps?q=A%20295%20A%20Block%20Sector%2046%20Noida&output=embed"
           className="w-full h-full border rounded-lg"
           loading="lazy"
         ></iframe>
-        <Footer />
       </div>
+      <Footer />
     </div>
   );
 };
