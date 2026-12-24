@@ -21,9 +21,25 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (process.env.NODE_ENV !== "production") {
+  for (const devOrigin of ["http://localhost:5173", "http://localhost:5174"]) {
+    if (!allowedOrigins.includes(devOrigin)) allowedOrigins.push(devOrigin);
+  }
+}
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
