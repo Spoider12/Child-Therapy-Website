@@ -1,20 +1,17 @@
 import { Link } from "react-router-dom";
-import { FaStar, FaHandsHelping } from "react-icons/fa";
 
 const services = [
   {
     title: "Paediatric Physiotherapy",
     desc: "The primary goal of occupational therapy is to enable children to participate in meaningful daily activities that support independence and confidence.",
     slug: "paediatric-physiotherapy",
-    served: "1,250+ sessions",
-    rating: 4.9,
+    
   },
   {
     title: "Occupational Therapy",
     desc: "Our Occupational Therapy program helps children improve fine motor skills, sensory processing, focus, behavior, daily living activities and school readiness.",
     slug: "occupational-therapy",
-    served: "980+ sessions",
-    rating: 4.8,
+    
   },
   {
     title: "Gait Training",
@@ -32,29 +29,25 @@ const services = [
     title: "Special Education",
     desc: "Our Special Education program supports children who need help with learning skills, attention, academic foundation, communication and behavior management. We create individualized learning plans to help children achieve better performance in school and daily life.",
     slug: "Special-Education",
-    served: "860+ sessions",
-    rating: 4.8,
+    
   },
   {
     title: "Early Intervention Program",
     desc: "Our Early Intervention Program is designed for children aged 0–6 years to support early development in motor milestones, speech, sensory integration, behavior and learning skills. Early therapy gives the best long-term results.",
     slug: "Early-Intervention",
-    served: "1,400+ sessions",
-    rating: 4.9,
+    
   },
   {
     title: "Hand Function & Fine Motor Training",
     desc: "Our hand function program improves finger strength, grip, coordination, dexterity and fine motor control, helping children perform school and daily activities confidently.",
     slug: "Hand-Function",
-    served: "620+ sessions",
-    rating: 4.7,
+    
   },
   {
     title: "Speech Therapy",
     desc: "Our Speech Therapy helps children improve speech clarity, language development, communication skills, understanding, and oral motor functions. We help children speak confidently and interact better socially.",
     slug: "Speech-Therapy",
-    served: "1,020+ sessions",
-    rating: 4.8,
+    
   },
 ];
 
@@ -90,23 +83,6 @@ export default function Services() {
                 <p className="text-gray-600 text-sm leading-relaxed mb-6">
                   {service.desc}
                 </p>
-
-                <div className="grid grid-cols-2 gap-4 text-sm text-slate-500 mb-6">
-                  <div className="rounded-2xl bg-slate-100/80 p-3">
-                    <div className="flex items-center gap-2 font-semibold text-slate-800">
-                      <FaHandsHelping className="text-sky-500" />
-                      Therapies
-                    </div>
-                    <p className="mt-2 text-slate-600">{service.served}</p>
-                  </div>
-                  <div className="rounded-2xl bg-slate-100/80 p-3">
-                    <div className="flex items-center gap-2 font-semibold text-slate-800">
-                      <FaStar className="text-amber-400" />
-                      Rating
-                    </div>
-                    <p className="mt-2 text-slate-600">{service.rating} / 5.0</p>
-                  </div>
-                </div>
 
                 {/* PUSH BUTTON TO BOTTOM */}
                 <div className="mt-auto">

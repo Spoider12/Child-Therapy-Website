@@ -180,9 +180,26 @@ function AdminConsole() {
   const createTestimonial = async (form) => {
     const testimonial = await apiRequest("/admin/testimonials", {
       method: "POST",
-      body: JSON.stringify({ clientName: form.name, rating: Number(form.rating), reviewText: form.review, isVisible: form.visible }),
+      body: JSON.stringify({
+        clientName: form.name,
+        rating: Number(form.rating),
+        reviewText: form.review,
+        source: form.source || "google",
+        reviewTimeLabel: form.timeLabel || undefined,
+        isVisible: form.visible,
+      }),
     });
     setResource("testimonials", (items) => [mappers.testimonials(testimonial), ...items]);
+  };
+
+  const syncGoogleTestimonials = async () => {
+    const response = await apiRequest("/admin/testimonials/sync-google", {
+      method: "POST",
+    });
+    if (Array.isArray(response.items)) {
+      setResource("testimonials", response.items.map(mappers.testimonials));
+    }
+    return response;
   };
 
   const deleteResource = async (resource, id) => {
@@ -241,7 +258,7 @@ function AdminConsole() {
   const page = {
     dashboard: <Dashboard data={data} loading={loading} error={loadError} onRefresh={loadAdminData} />,
     blogs: <BlogsAdmin blogs={records.blogs} setBlogs={(updater) => setResource("blogs", updater)} onCreate={createBlog} onDelete={(row) => deleteResource("blogs", row.id)} loading={loading} />,
-    testimonials: <Testimonials testimonials={records.testimonials} setTestimonials={(updater) => setResource("testimonials", updater)} onCreate={createTestimonial} onToggle={toggleTestimonial} onDelete={(row) => deleteResource("testimonials", row.id)} loading={loading} />,
+    testimonials: <Testimonials testimonials={records.testimonials} setTestimonials={(updater) => setResource("testimonials", updater)} onCreate={createTestimonial} onSyncGoogle={syncGoogleTestimonials} onToggle={toggleTestimonial} onDelete={(row) => deleteResource("testimonials", row.id)} loading={loading} />,
     gallery: <GalleryAdmin gallery={records.gallery} setGallery={(updater) => setResource("gallery", updater)} onDelete={(row) => deleteResource("gallery", row.id)} loading={loading} />,
     contacts: <Contacts contacts={records.contacts} setContacts={(updater) => setResource("contacts", updater)} onToggleRead={toggleContactRead} onDelete={(row) => deleteResource("contacts", row.id)} loading={loading} />,
     appointments: <Appointments appointments={records.appointments} setAppointments={(updater) => setResource("appointments", updater)} onUpdateStatus={updateAppointmentStatus} onDelete={(row) => deleteResource("appointments", row.id)} loading={loading} />,

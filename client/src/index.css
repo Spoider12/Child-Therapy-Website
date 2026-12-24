@@ -789,92 +789,7 @@ iframe {
 }
 
 .public-main {
-  padding-top: clamp(5rem, 9vw, 7rem);
-}
-
-.site-header-inner {
-  gap: 12px;
-  padding-inline: clamp(16px, 3vw, 24px);
-}
-
-.site-logo {
-  width: clamp(120px, 16vw, 220px);
-  height: clamp(44px, 6vw, 80px);
-  flex: 0 1 auto;
-}
-
-.site-desktop-nav,
-.site-desktop-social {
-  display: none;
-}
-
-.site-menu-toggle {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-}
-
-.site-menu-toggle button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.site-menu-toggle button:focus-visible,
-.site-mobile-menu button:focus-visible,
-.site-mobile-menu a:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
-}
-
-.site-mobile-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  display: block;
-  width: 100%;
-  max-height: calc(100vh - 5rem);
-  max-height: calc(100dvh - 5rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: #080808;
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.3);
-}
-
-.site-mobile-menu > div > div:first-child {
-  min-height: 44px;
-}
-
-.site-services-menu {
-  width: min(750px, calc(100vw - 32px));
-  top: 100%;
-  margin-top: 0;
-  padding: clamp(16px, 2.5vw, 40px);
-  gap: clamp(16px, 2.5vw, 40px);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  max-height: calc(100vh - 120px);
-  overflow-y: auto;
-  z-index: 60;
-}
-
-.site-service-item > button {
-  min-height: 44px;
-}
-
-@media (max-width: 700px) {
-  .site-services-menu {
-    left: 0;
-    transform: none;
-    width: calc(100vw - 32px);
-    max-height: calc(100vh - 100px);
-    border-radius: 12px;
-  }
+  padding-top: 76px;
 }
 
 .table-wrap {
@@ -887,22 +802,6 @@ iframe {
   min-width: 0;
 }
 
-@media (min-width: 1400px) {
-  .site-desktop-nav {
-    display: flex;
-    gap: clamp(16px, 1.8vw, 32px);
-  }
-
-  .site-desktop-social {
-    display: flex;
-  }
-
-  .site-menu-toggle,
-  .site-mobile-menu {
-    display: none;
-  }
-}
-
 @media (max-width: 980px) {
   .content-grid.two-col,
   .stats-grid {
@@ -911,18 +810,9 @@ iframe {
 }
 
 @media (max-width: 680px) {
-  .public-main {
-    padding-top: 5.25rem;
-  }
-
   .content-grid.two-col,
   .stats-grid {
     grid-template-columns: 1fr;
-  }
-
-  .site-logo {
-    width: clamp(110px, 38vw, 160px);
-    height: 44px;
   }
 
   .login-panel {
@@ -973,10 +863,6 @@ iframe {
   .panel-heading {
     align-items: flex-start;
     flex-wrap: wrap;
-  }
-
-  .site-mobile-menu {
-    padding-inline: 16px;
   }
 }
 
