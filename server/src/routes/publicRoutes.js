@@ -1,4 +1,9 @@
 import { Router } from 'express';
+import SeoSettings from '../models/SeoSettings.js';
+import GalleryImage from '../models/GalleryImage.js';
+import { verifyForm } from '../middleware/antiSpam.js';
+import { formLimiter } from '../middleware/requestSecurity.js';
+import { appointmentInput, contactInput } from '../middleware/validation.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import Appointment from '../models/Appointment.js';
 import ContactSubmission from '../models/ContactSubmission.js';
@@ -9,10 +14,11 @@ import { fetchGoogleReviews } from '../services/googleReviewsService.js';
 const router = Router();
 
 router.get('/testimonials', asyncHandler(async (req, res) => {
+  if (process.env.PUBLISH_TESTIMONIALS !== 'true') return res.json({ configured: false, googleMapsUrl: process.env.GOOGLE_MAPS_URL || 'https://maps.app.goo.gl/Agmg7MwYb7p7xfG48', rating: null, totalReviews: 0, reviews: [] });
   const [dbTestimonials, googleResult] = await Promise.all([
     Testimonial.find({ isVisible: true }).sort({ createdAt: -1 }).lean(),
     fetchGoogleReviews().catch((error) => {
-      console.error('Google Places review fetch failed:', error.message);
+      console.error('Google Places review fetch failed:', error.name);
       return {
         configured: false,
         googleMapsUrl: process.env.GOOGLE_MAPS_URL?.trim() || 'https://maps.app.goo.gl/Agmg7MwYb7p7xfG48',
@@ -59,7 +65,7 @@ router.get('/testimonials', asyncHandler(async (req, res) => {
   }
 
   const averageDbRating = reviews.length
-    ? Number((reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1))
+    ? Number((reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length).toFixed(1))
     : null;
 
   res.json({
@@ -71,45 +77,33 @@ router.get('/testimonials', asyncHandler(async (req, res) => {
   });
 }));
 
-router.post('/appointments', asyncHandler(async (req, res) => {
-  const appointment = await Appointment.create({
-    parentName: req.body.parentName,
-    childName: req.body.childName || req.body.patientName,
-    age: req.body.age,
-    phone: req.body.phone,
-    email: req.body.email,
-    therapyType: req.body.therapyType || req.body.therapy,
-    appointmentDate: req.body.appointmentDate || req.body.preferredDate,
-  });
-
-  res.status(201).json({ message: 'Appointment request submitted.', appointment });
+router.get('/gallery', asyncHandler(async (req, res) => {
+  if (process.env.PUBLISH_GALLERY !== 'true') return res.json({ items: [] });
+  const items = await GalleryImage.find({ isVisible: true }).select('title category image.url').sort({ sortOrder:1, createdAt:-1 }).limit(100).lean();
+  res.json({ items });
 }));
 
-router.post('/contacts', asyncHandler(async (req, res) => {
-  const contact = await ContactSubmission.create({
-    name: req.body.name,
-    email: req.body.email,
-    phone: req.body.phone,
-    service: req.body.service,
-    message: req.body.message,
-  });
+// Public metadata is deliberately limited to fields intended for search engines.
+router.get('/seo', asyncHandler(async (req, res) => {
+  const item = await SeoSettings.findOne({}).select('metaTitle metaDescription openGraph -_id').lean();
+  res.json(item || {});
+}));
 
-  let emailResult = { sent: false };
+router.post('/appointments', formLimiter, verifyForm('appointment'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  await Appointment.create(appointmentInput(req.body));
+  res.status(201).json({ success: true, message: 'Appointment request submitted.' });
+}));
+
+router.post('/contacts', formLimiter, verifyForm('contact'), asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const contact = await ContactSubmission.create(contactInput(req.body));
   try {
-    emailResult = await sendContactNotification(contact);
+    await sendContactNotification(contact);
   } catch (error) {
-    console.error('Contact notification email failed:', error.message);
-    emailResult = { sent: false, reason: error.message };
+    console.error('Contact notification email failed:', error.name);
   }
-
-  res.status(201).json({
-    message: emailResult.sent
-      ? 'Message submitted and emailed successfully.'
-      : 'Message submitted. Email notification is not configured yet.',
-    contact,
-    emailSent: emailResult.sent,
-    emailReason: emailResult.reason,
-  });
+  res.status(201).json({ success: true, message: 'Message submitted. Our team will contact you soon.' });
 }));
 
 export default router;

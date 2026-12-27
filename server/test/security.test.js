@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import jwt from 'jsonwebtoken';
+import { appointmentInput, contactInput, loginInput, safeFields } from '../src/middleware/validation.js';
+import app from '../src/app.js';
+import Appointment from '../src/models/Appointment.js';
+import ContactSubmission from '../src/models/ContactSubmission.js';
+import User from '../src/models/User.js';
+
+const contact = {name:'Demo Parent', email:'parent@example.test', phone:'9999999999', message:'Please contact me', consent:true};
+const appointment = {parentName:'Demo Parent', patientName:'Demo', age:4, email:'parent@example.test', phone:'9999999999', therapy:'Pediatric Physiotherapy', preferredDate:'2099-06-10', consent:true};
+test('validation rejects missing guardian or malformed appointment date', () => {
+  assert.throws(() => appointmentInput({...appointment, consent:false}));
+  assert.throws(() => appointmentInput({...appointment, preferredDate:'2099-02-30'}));
+  assert.throws(() => appointmentInput({...appointment, age:{ $gt:0 }}));
+  assert.throws(() => appointmentInput({...appointment, preferredDate:'2000-01-01'}));
+  assert.equal(appointmentInput(appointment).childName,'Demo');
+});
+test('contact input validation and no SQL operators in login', () => {
+  assert.throws(() => contactInput({...contact, consent:false}));
+  assert.throws(() => contactInput({...contact, email:'invalid'}));
+  assert.throws(() => loginInput({email:{ $ne:null },password:'test'}));
+  assert.throws(() => safeFields(JSON.parse('{"$set":{"status":"approved"}}'),['status']));
+  assert.deepEqual(safeFields({isRead:true,email:'ignored'},['isRead']),{isRead:true});
+});
+test('HTTP security and public submissions (database writes mocked)', async t => {
+  process.env.JWT_SECRET='test-only-secret-not-for-production-123';
+  delete process.env.TURNSTILE_SECRET_KEY;
+  delete process.env.EMAIL_USER;
+  delete process.env.EMAIL_PASS;
+  const apptMock=t.mock.method(Appointment,'create',async () => ({_id:'internal',childName:'sensitive'}));
+  const contactMock=t.mock.method(ContactSubmission,'create',async () => ({_id:'internal',email:'sensitive'}));
+  const userMock=t.mock.method(User,'findById',() => ({select:async () => ({_id:'a'.repeat(24),role:'admin',isActive:true})}));
+  const server=app.listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.address().port;
+  const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+  assert.equal((await fetch(base+'/api/health')).status,503); // no real DB in this test
+  assert.equal((await fetch(base+'/api/admin/appointments')).status,401);
+  assert.equal((await fetch(base+'/api/admin/profile',{headers:{Authorization:'Bearer invalid'}})).status,401);
+  const token=jwt.sign({id:'a'.repeat(24)}, process.env.JWT_SECRET,{expiresIn:'1h'});
+  assert.equal((await fetch(base+'/api/admin/profile',{headers:{Authorization:'Bearer '+token}})).status,200);
+  assert.equal(userMock.mock.callCount(),1);
+  assert.equal((await post('/api/admin/logout',{}, {Cookie:'adminToken='+token})).status,403);
+  assert.equal((await post('/api/admin/logout',{}, {Origin:'https://untrusted.example',Cookie:'adminToken='+token})).status,403);
+  assert.equal((await post('/api/admin/logout',{}, {Origin:'http://localhost:5173',Cookie:'adminToken='+token})).status,204);
+  assert.equal((await post('/api/contacts',{...contact,consent:false})).status,400);
+  const response=await post('/api/appointments',appointment);
+  assert.equal(response.status,201);
+  assert.deepEqual(await response.json(),{success:true,message:'Appointment request submitted.'});
+  assert.equal(apptMock.mock.callCount(),1);
+  const enquiry=await post('/api/contacts',contact);
+  assert.equal(enquiry.status,201);
+  assert.deepEqual(await enquiry.json(),{success:true,message:'Message submitted. Our team will contact you soon.'});
+  assert.equal(contactMock.mock.callCount(),1);
+  const spam=await post('/api/contacts',{...contact,website:'bot'});
+  assert.equal(spam.status,400);
+  assert.equal(contactMock.mock.callCount(),1);
+  for(let i=0;i<8;i++) assert.equal((await post('/api/auth/login',{email:'invalid',password:'x'})).status,400);
+  assert.equal((await post('/api/auth/login',{email:'invalid',password:'x'})).status,429);
+  assert.equal((await fetch(base+'/not-found')).status,404);
+});

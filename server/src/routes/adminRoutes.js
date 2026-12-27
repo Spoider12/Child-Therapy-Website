@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { createCrudController } from '../controllers/crudFactory.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { setUploadFolder, upload } from '../middleware/upload.js';
@@ -95,6 +95,7 @@ router.post('/testimonials/bulk', asyncHandler(async (req, res) => {
     return res.status(400).json({ message: 'Provide at least one review in reviews array.' });
   }
 
+  if (input.length > 100) return res.status(400).json({ message: "Maximum 100 reviews per batch." });
   const created = [];
   for (const raw of input) {
     const clientName = String(raw.clientName || raw.name || '').trim();
@@ -123,9 +124,9 @@ router.post('/testimonials/bulk', asyncHandler(async (req, res) => {
   });
 }));
 
-router.post('/gallery/bulk', setUploadFolder('gallery'), upload.array('images', 20), async (req, res) => {
-  const images = await GalleryImage.insertMany(req.files.map((file) => ({ title: file.originalname, category: req.body.category || 'General', image: { url: file.path, publicId: file.filename } })));
+router.post('/gallery/bulk', setUploadFolder('gallery'), upload.array('images', 5), asyncHandler(async (req, res) => {
+  const images = await GalleryImage.insertMany(req.files.map((file) => ({ title: file.originalname, category: req.body.category || 'General', isVisible: req.body.approved === 'true', image: { url: file.path, publicId: file.filename } })));
   res.status(201).json(images);
-});
+}));
 
 export default router;

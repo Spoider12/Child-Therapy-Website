@@ -16,22 +16,10 @@ export async function sendContactNotification(contact) {
   }
 
   const ownerEmail = process.env.OWNER_EMAIL || process.env.ADMIN_EMAIL || process.env.EMAIL_USER;
-  const subject = `New contact form submission from ${contact.name}`;
-  const text = [
-    'New contact form submission',
-    '',
-    `Name: ${contact.name}`,
-    `Phone: ${contact.phone}`,
-    `Email: ${contact.email}`,
-    `Service: ${contact.service || 'Not selected'}`,
-    '',
-    'Message:',
-    contact.message,
-  ].join('\n');
-
+  const subject = 'New clinic website enquiry';
+  const text = 'A new enquiry is available in your secure admin dashboard. Sign in to view it.';
   await getTransporter().sendMail({
     from: `Child Therapy Website <${process.env.EMAIL_USER}>`,
-    replyTo: contact.email,
     to: ownerEmail,
     subject,
     text,

@@ -1,7 +1,7 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 const seoSettingsSchema = new mongoose.Schema({
-  metaTitle: { type: String, required: true },
-  metaDescription: { type: String, required: true },
+  metaTitle: { type: String, required: true, trim: true, maxlength: 100 },
+  metaDescription: { type: String, required: true, trim: true, maxlength: 300 },
   keywords: [String],
   openGraph: {
     title: String,
