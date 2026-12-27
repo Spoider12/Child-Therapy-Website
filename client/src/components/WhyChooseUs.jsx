@@ -47,7 +47,7 @@ export default function WhyChooseUs() {
           {reasons.map((item) => {
             const Icon = item.icon;
             return (
-              <div className="group rounded-4xl border border-white/10 bg-white/5 p-8 shadow-2xl transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/10">
+              <div key={item.title} className="group rounded-4xl border border-white/10 bg-white/5 p-8 shadow-2xl transition hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/10">
                 <div className="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-cyan-300/10 text-cyan-300 mb-6 text-2xl">
                   <Icon />
                 </div>

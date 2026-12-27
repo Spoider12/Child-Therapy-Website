@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 const services = [
   {
     title: "Paediatric Physiotherapy",
-    desc: "The primary goal of occupational therapy is to enable children to participate in meaningful daily activities that support independence and confidence.",
+    desc: "Pediatric physiotherapy supports movement, strength, balance and coordination through individualized assessment and therapy.",
     slug: "paediatric-physiotherapy",
     
   },
@@ -20,7 +20,7 @@ const services = [
     
   },
   {
-    title: "Cerebal Palsy Rehabilitation",
+    title: "Cerebral Palsy Rehabilitation",
     desc: "Our Cerebral Palsy Rehabilitation program provides specialized therapies to improve motor function, muscle tone, coordination and overall quality of life for children with cerebral palsy. We create personalized plans to help each child reach their full potential.",
     slug: "cerebral-palsy-rehabilitation",
     

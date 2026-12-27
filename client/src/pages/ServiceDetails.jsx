@@ -60,11 +60,11 @@ export default function ServiceDetails() {
 
         {/* RIGHT IMAGE */}
         <div className="lg:sticky lg:top-28">
-          <img
+          {service.image && <img
             src={service.image}
             alt={service.title}
-            className="rounded-xl shadow-lg w-full object-cover"
-          />
+            loading="lazy" className="rounded-xl shadow-lg w-full object-cover"
+          />}
         </div>
 
       </div>

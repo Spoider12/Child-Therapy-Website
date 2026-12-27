@@ -1,6 +1,8 @@
-import { useState, useRef, useEffect } from "react";
-import bgImage from "../assets/updatedcontact.png";
+import { useState } from "react";
+import Turnstile, { turnstileEnabled } from "./Turnstile";
+import bgImage from "../assets/contact-background.webp";
 import { apiRequest } from "../api/http";
+import PrivacyNotice from "./PrivacyNotice";
 
 const services = [
   "Pediatric Physiotherapy",
@@ -14,7 +16,10 @@ const services = [
 
 export default function ContactForm() {
   const [service, setService] = useState("");
-  const [open, setOpen] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+  const [website, setWebsite] = useState("");
+  const [consent, setConsent] = useState(false);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -22,20 +27,6 @@ export default function ContactForm() {
   const [message, setMessage] = useState("");
   const [submitState, setSubmitState] = useState("idle");
   const [feedback, setFeedback] = useState("");
-
-  const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,9 +36,10 @@ export default function ContactForm() {
     try {
       const data = await apiRequest("/contacts", {
         method: "POST",
-        body: JSON.stringify({ name, phone, email, service, message }),
+        body: JSON.stringify({ name, phone, email, service, message, consent, turnstileToken, website }),
       });
 
+      setConsent(false);
       setName("");
       setPhone("");
       setEmail("");
@@ -56,10 +48,9 @@ export default function ContactForm() {
       setSubmitState("success");
       setFeedback(data.message || "Message submitted. Our team will contact you soon.");
     } catch (error) {
-      console.log(error);
       setSubmitState("error");
       setFeedback(error.message || "Failed to send message");
-    }
+    } finally { setResetKey(v => v + 1); }
   };
 
   return (
@@ -84,107 +75,80 @@ export default function ContactForm() {
         <form className="space-y-8" onSubmit={handleSubmit}>
           <div className="relative">
             <input
-              type="text"
+              id="contact-name" type="text" maxLength={100}
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="peer w-full bg-transparent border-b-2 border-gray-400 text-white py-3 focus:outline-none focus:border-blue-500"
             />
 
-            <label className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
+            <label htmlFor="contact-name" className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
               Your Name
             </label>
           </div>
 
           <div className="relative">
             <input
-              type="tel"
+              id="contact-phone" type="tel" maxLength={25}
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="peer w-full bg-transparent border-b-2 border-gray-400 text-white py-3 focus:outline-none focus:border-blue-500"
             />
 
-            <label className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
+            <label htmlFor="contact-phone" className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
               Phone Number
             </label>
           </div>
 
           <div className="relative">
             <input
-              type="email"
+              id="contact-email" type="email" maxLength={254}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="peer w-full bg-transparent border-b-2 border-gray-400 text-white py-3 focus:outline-none focus:border-blue-500"
             />
 
-            <label className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
+            <label htmlFor="contact-email" className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
               Email Address
             </label>
           </div>
 
-          <div ref={dropdownRef} className="relative">
-            <div
-              onClick={() => setOpen(!open)}
-              className="peer w-full cursor-pointer bg-transparent border-b-2 border-gray-400 py-3 text-white flex justify-between items-center"
-            >
-              <span className={service ? "text-white" : "text-gray-400"}>
-                {service || "Select Service"}
-              </span>
-
-              <span className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
-                v
-              </span>
-            </div>
-
-            <div
-              className={`absolute z-30 mt-2 w-full rounded-xl overflow-hidden
-              backdrop-blur-xl bg-black/80 border border-white/10 shadow-xl
-              transition-all duration-300 ${
-                open
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 -translate-y-2 pointer-events-none"
-              }`}
-            >
-              {services.map((item) => (
-                <div
-                  key={item}
-                  onClick={() => {
-                    setService(item);
-                    setOpen(false);
-                  }}
-                  className="px-4 py-3 text-gray-300 hover:bg-blue-600 hover:text-white transition cursor-pointer"
-                >
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
+          <label className="block text-white">
+            <span className="sr-only">Select service</span>
+            <select value={service} onChange={event => setService(event.target.value)} className="w-full bg-slate-900 border-b-2 border-gray-400 py-3 text-white">
+              <option value="">Select service (optional)</option>
+              {services.map(item => <option key={item}>{item}</option>)}
+            </select>
+          </label>
 
           <div className="relative">
             <textarea
-              rows="4"
+              id="contact-message" rows="4" maxLength={1500}
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="peer w-full bg-transparent border-b-2 border-gray-400 text-white py-3 focus:outline-none focus:border-blue-500 resize-none"
             ></textarea>
 
-            <label className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
+            <label htmlFor="contact-message" className="absolute left-0 top-3 text-gray-400 transition-all peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-400 peer-valid:-top-3 peer-valid:text-sm">
               Your Message
             </label>
           </div>
 
+          <div hidden><input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={event => setWebsite(event.target.value)} /></div>
+          <Turnstile action="contact" onToken={setTurnstileToken} resetKey={resetKey} />
+          <PrivacyNotice checked={consent} onChange={setConsent} dark />
           {feedback && (
-            <p className={submitState === "error" ? "text-red-300" : "text-green-300"}>
+            <p role="status" className={submitState === "error" ? "text-red-300" : "text-green-300"}>
               {feedback}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={submitState === "loading"}
+            disabled={submitState === "loading" || (turnstileEnabled && !turnstileToken)}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 font-semibold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitState === "loading" ? "Sending..." : "Send Message"}

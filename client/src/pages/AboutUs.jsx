@@ -1,4 +1,4 @@
-import aboutImg from "../assets/about.jpg.png"; // replace with your image path
+import aboutImg from "../assets/about.webp"; // replace with your image path
 
 function AboutUs() {
   return (

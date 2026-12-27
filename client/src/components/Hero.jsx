@@ -1,7 +1,9 @@
-﻿import "./Hero.css";
+import "./Hero.css";
+import { useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 
 export default function Hero({ image, footerRef }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef();
 
@@ -23,13 +25,18 @@ export default function Hero({ image, footerRef }) {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const openClinic = () => {
-    window.open("https://docs.google.com/forms/...", "_blank");
+  const openBooking = (url, visit) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "https:" && ["forms.gle", "docs.google.com"].includes(parsed.hostname)) {
+        window.open(parsed.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+    } catch { /* Use the site's appointment form when no approved external URL is configured. */ }
+    navigate("/appointment?visit=" + visit);
   };
-
-  const openHome = () => {
-    window.open("https://docs.google.com/forms/...", "_blank");
-  };
+  const openClinic = () => openBooking(import.meta.env.VITE_CLINIC_BOOKING_URL, "clinic");
+  const openHome = () => openBooking(import.meta.env.VITE_HOME_BOOKING_URL, "home");
 
   return (
     <section className="al-hero">
@@ -56,7 +63,7 @@ export default function Hero({ image, footerRef }) {
             {/* Premium Dropdown */}
             <div className="dropdown-container" ref={dropdownRef}>
               <button
-                onClick={() => setOpen(!open)}
+                onClick={() => setOpen(!open)} aria-expanded={open}
                 className="dropdown-btn"
               >
                 Book Consultation
@@ -84,14 +91,14 @@ export default function Hero({ image, footerRef }) {
           </div>
 
           <p className="al-caption">
-            Doctor caption: Expert therapy for premature infants — personalized
+            Expert therapy for premature infants — personalized
             early intervention and family support.
           </p>
         </div>
 
         <div className="al-hero-right">
           <div className="al-image-frame">
-            <img src={image} alt="Therapy session" className="al-image" />
+            <img src={image} alt="Child development therapy" fetchPriority="high" width="1080" height="1424" className="al-image" />
           </div>
         </div>
       </div>

@@ -1,18 +1,34 @@
 import { useState } from 'react';
 import Toolbar from '../components/Toolbar';
+import { apiRequest } from '../../api/http';
 import { useToast } from '../../context/ToastContext';
 
 export default function Gallery({ gallery, setGallery, onDelete, loading }) {
   const { notify } = useToast();
+  const [uploading, setUploading] = useState(false);
+  const [approved, setApproved] = useState(false);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const rows = gallery.filter((item) => `${item.title || ''} ${item.category || ''}`.toLowerCase().includes(search.toLowerCase()) && (category === 'All' || item.category === category));
 
-  const addPreview = (event) => {
+  const addPreview = async event => {
     const files = Array.from(event.target.files || []);
-    const previews = files.map((file) => ({ id: Date.now() + Math.random(), title: file.name, category: 'Uploads', image: URL.createObjectURL(file) }));
-    setGallery((items) => [...previews, ...items]);
-    if (files.length) notify(`${files.length} local preview${files.length > 1 ? 's' : ''} added. Use backend Cloudinary credentials for permanent uploads.`);
+    event.target.value = '';
+    if (!files.length) return;
+    if (files.length > 5) return notify('Choose up to five images at a time.', 'error');
+    if (!approved) return notify('Confirm that you have permission to publish these images first.', 'error');
+    const body = new FormData();
+    files.forEach(file => body.append('images', file));
+    body.append('category', 'General');
+    body.append('approved', 'true');
+    setUploading(true);
+    try {
+      const records = await apiRequest('/admin/gallery/bulk', { method:'POST', body });
+      setGallery(items => [...records.map(item => ({...item, id:item._id, image:item.image?.url})), ...items]);
+      notify('Gallery images saved.');
+      setApproved(false);
+    } catch (error) { notify(error.message, 'error'); }
+    finally { setUploading(false); }
   };
 
   const remove = async (row) => {
@@ -32,8 +48,9 @@ export default function Gallery({ gallery, setGallery, onDelete, loading }) {
   return (
     <div className="page-stack">
       <section className="upload-zone">
-        <input id="galleryUpload" type="file" accept="image/*" multiple onChange={addPreview} />
-        <label htmlFor="galleryUpload"><strong>Add gallery previews</strong><span>Existing gallery images below are loaded from MongoDB.</span></label>
+        <label><input type="checkbox" checked={approved} onChange={event => setApproved(event.target.checked)}/> I confirm the clinic has permission to publish these images.</label>
+        <input id="galleryUpload" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addPreview} disabled={!approved || uploading} />
+        <label htmlFor="galleryUpload"><strong>Upload gallery images</strong><span>Up to five JPEG, PNG or WebP images, 5 MB each.</span></label>
       </section>
       <section className="panel">
         <Toolbar search={search} onSearch={setSearch} filter={category} onFilter={setCategory} filterOptions={['All', 'Clinic', 'Activities', 'Therapy', 'Uploads', 'General']} />

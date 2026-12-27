@@ -24,7 +24,7 @@ export default function Appointments({ appointments, onUpdateStatus, onDelete, l
     <section className="panel">
       <Toolbar search={search} onSearch={setSearch} filter={filter} onFilter={setFilter} filterOptions={['All', 'Pending', 'Approved', 'Rejected', 'Completed']} />
       {loading && <div className="empty-state">Loading live appointments...</div>}
-      <DataTable rows={rows} columns={[{ key: 'parent', label: 'Parent' }, { key: 'child', label: 'Child' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'therapy', label: 'Therapy' }, { key: 'date', label: 'Date' }, { key: 'status', label: 'Status', render: (row) => <StatusBadge value={row.status} /> }]} actions={(row) => <><button onClick={() => updateStatus(row, 'Approved')}>Approve</button><button onClick={() => updateStatus(row, 'Rejected')}>Reject</button><button onClick={() => updateStatus(row, 'Completed')}>Complete</button><button onClick={() => remove(row)}>Delete</button></>} />
+      <DataTable rows={rows} columns={[{ key: 'parent', label: 'Parent' }, { key: 'child', label: 'Child' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, { key: 'therapy', label: 'Therapy' }, { key: 'visitType', label: 'Visit type' }, { key: 'date', label: 'Date' }, { key: 'status', label: 'Status', render: (row) => <StatusBadge value={row.status} /> }]} actions={(row) => <><button onClick={() => updateStatus(row, 'Approved')}>Approve</button><button onClick={() => updateStatus(row, 'Rejected')}>Reject</button><button onClick={() => updateStatus(row, 'Completed')}>Complete</button><button onClick={() => remove(row)}>Delete</button></>} />
     </section>
   );
 }

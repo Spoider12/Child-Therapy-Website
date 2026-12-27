@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { FaFacebookF, FaInstagram, FaYoutube, FaLinkedin } from "react-icons/fa";
 
@@ -48,7 +47,8 @@ const Footer = ({footerRef}) => {
               <li><Link to="/about" className="hover:text-blue-400">About Us</Link></li>
               <li><Link to="/services" className="hover:text-blue-400">Services</Link></li>
               <li><Link to="/gallery" className="hover:text-blue-400">Gallery</Link></li>
-              <li><Link to="/blog" className="hover:text-blue-400">Blog</Link></li>
+              <li><Link to="/blogs" className="hover:text-blue-400">Blog</Link></li>
+              <li><Link to="/privacy" className="hover:text-blue-400">Privacy information</Link></li>
             </ul>
           </div>
 
