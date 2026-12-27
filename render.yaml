@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: child-therapy-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: PUBLISH_TESTIMONIALS
+        value: "false"
+      - key: PUBLISH_GALLERY
+        value: "false"
